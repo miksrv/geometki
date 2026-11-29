@@ -52,17 +52,24 @@ export type ResponseGetNearest = {
     }
 }
 
+export const PASTVU_API_URL = 'https://api.pastvu.com/api2'
+
+type PastvuMethod = 'photo.getByBounds' | 'photo.giveNearestPhotos'
+
+export const buildPastvuQuery = <T extends object>(method: PastvuMethod, params: T): string =>
+    `?method=${method}&params=${encodeURIComponent(JSON.stringify(params))}`
+
 export const APIPastvu = createApi({
     baseQuery: fetchBaseQuery({
-        baseUrl: 'https://api.pastvu.com/api2'
+        baseUrl: PASTVU_API_URL
     }),
     endpoints: (builder) => ({
         getByBounds: builder.query<ResponseGetByBounds, RequestGetByBounds>({
-            query: (params) => `?method=photo.getByBounds&params=${encodeURIComponent(JSON.stringify(params))}`
+            query: (params) => buildPastvuQuery('photo.getByBounds', params)
         }),
         // The photos around a point, nearest first: the photos that can be linked to a place
         getNearest: builder.query<ResponseGetNearest, RequestGetNearest>({
-            query: (params) => `?method=photo.giveNearestPhotos&params=${encodeURIComponent(JSON.stringify(params))}`
+            query: (params) => buildPastvuQuery('photo.giveNearestPhotos', params)
         })
     }),
     reducerPath: 'APIPastvu'

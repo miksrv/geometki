@@ -110,6 +110,16 @@ The web client (`client/`) uses the **Next.js Pages Router** with **Redux Toolki
 | `public/` | Static assets and `locales/` (Russian default, English) |
 | `proxy.ts` | Auth guard for protected routes and rewrites for landing pages |
 
+## PastVu Integration
+
+Geometki uses the [PastVu API](https://docs.pastvu.com/dev/api) in three user scenarios:
+
+- The historical-photo map layer calls `photo.getByBounds` with the visible area as a closed GeoJSON polygon in `[longitude, latitude]` order. PastVu supplies clusters below zoom 17; at closer zoom levels, Geometki requests individual photos with `localWork: 1` and groups dense markers in the browser.
+- The nearby-photo dialog calls `photo.giveNearestPhotos` to find up to 30 photos within 500 metres or 2 kilometres of a place.
+- Before a PastVu photo is linked to a Geometki place, the server calls `photo.giveForPage` by `cid` and takes the title, coordinates, year, author and image metadata from the response. The image remains on the PastVu servers.
+
+API requests use `https://api.pastvu.com/api2`. Original and preview images are loaded from `https://img.pastvu.com/a/` and `https://img.pastvu.com/h/` respectively.
+
 ## Deployment
 
 Deployment is automated via GitHub Actions on push to `main`.
