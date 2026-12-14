@@ -76,8 +76,12 @@ const nextConfig = {
                 protocol: 'http'
             }
         ],
+        // The optimizer answers 400 to any width, quality or format outside these lists, so a bot
+        // cannot order heavy variants: no 2048/3840 widths and no AVIF (several times heavier to
+        // encode than WebP), which ran the 1.5 GB VPS out of memory
+        deviceSizes: [640, 750, 828, 1080, 1200, 1920],
         qualities: [50, 75],
-        formats: ['image/avif', 'image/webp'],
+        formats: ['image/webp'],
         // unoptimized - When true, the source image will be served as-is instead of changing quality,
         // size, or format. Defaults to false.
         unoptimized: false
