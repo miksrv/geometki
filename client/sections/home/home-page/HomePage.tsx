@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { Button, cn, Container } from 'simple-react-ui-kit'
+import { Button, Container } from 'simple-react-ui-kit'
 
 import type { NextPage } from 'next'
 import Head from 'next/head'
@@ -176,11 +176,9 @@ export const HomePage: NextPage<HomePageProps> = ({
         </Container>
     )
 
-    // In the side column the block is as tall as the feed lets it be and the list scrolls
-    // inside; it never makes the feed's row taller than its own least height
+    // In the side column the block keeps its own height: the list scrolls inside it
     const renderUsersWidget = () => (
         <Container
-            className={styles.usersFill}
             title={t('active-users')}
             action={
                 <Link
@@ -192,7 +190,7 @@ export const HomePage: NextPage<HomePageProps> = ({
             }
         >
             {usersList.length ? (
-                <div className={cn(styles.usersWidget, styles.usersFillList)}>
+                <div className={styles.usersWidget}>
                     {usersList.map((user) => (
                         <UserCard
                             key={user.id}
@@ -354,7 +352,7 @@ export const HomePage: NextPage<HomePageProps> = ({
                     />
 
                     {/* The same feed and people as on the signed-in page: the feed wide, the people
-                        a narrow side column as tall as the feed */}
+                        in a narrow side column of their own height */}
                     <div className={styles.userColumns}>
                         {renderFeedWidget()}
                         <div className={styles.sideColumn}>{renderUsersWidget()}</div>

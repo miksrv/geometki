@@ -227,7 +227,7 @@ variant="home"` (the profile's card, smaller: the greeting instead of the name, 
   explored) → a `1fr 360px` grid of the feed (five stories) and a side column with
   `HomeUnexplored` (OSM candidates around
   the visitor's location, picker-style rows — the photo or the category icon of its map marker,
-  the distance from the visitor on the right — each a link to the map there) and the people (the ten last seen: who is online, who was here and when; the block ends where the feed ends — the feed sets the height of the row, the list scrolls inside, and with a short feed the block keeps its 280px and goes no further) → `QuestsPromo`
+  the distance from the visitor on the right — each a link to the map there) and the people (the ten last seen: who is online, who was here and when; the block keeps its own height, never the feed's: the list is at most 460px and scrolls inside) → `QuestsPromo`
   when there are quests left and none is being walked → `HomeCollections`. No categories list
   here: it is a section of the navigation, kept on the guest page. Chips and
   pills here have the `--border-radius` corners of every pill on the site, never round ends.

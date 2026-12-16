@@ -53,26 +53,3 @@
 .usersEmpty
     +type.secondary
     margin: var(--space-2) 0 0
-
-// The feed and the people, two columns: the feed sets the height of the row. The side column stretches
-// to it, and the people take what is left under the white spots — the list scrolls inside, the
-// block ends where the feed ends. With a short feed the block keeps its least height and goes
-// no further: its content is never what makes the row taller
-@media only screen and (min-width: #{variables.$feedSideColumnMaxWidth + 1})
-    .sideColumn
-        align-self: stretch
-
-        & > *
-            flex-shrink: 0
-
-    .sideColumn > .usersFill
-        display: flex
-        flex: 1 1 0
-        flex-direction: column
-        // About four people: the least the block is worth showing
-        min-height: 280px
-
-    .usersFillList
-        flex: 1 1 0
-        min-height: 0
-        max-height: none
