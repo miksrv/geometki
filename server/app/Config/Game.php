@@ -103,9 +103,9 @@ class Game extends BaseConfig
         'spring'       => 300,
         'waterfall'    => 500,
         'cave'         => 500,
-        'water'        => 3000,
-        'landscape'    => 3000,
-        'mountain'     => 3000,
+        'water'        => 10000,
+        'landscape'    => 20000,
+        'mountain'     => 50000,
     ];
 
     /**
@@ -124,42 +124,13 @@ class Game extends BaseConfig
     public int $radiusFloor = 75;
 
     /**
-     * A place with an outline from OSM (`places_outlines`, `php spark places:outlines`) is near
-     * within this many metres of its outline too: a lake from its shore, a park at its gate
-     */
-    public int $outlineBuffer = 250;
-
-    /** An OSM outline larger than this (the diagonal of its box, metres) is never taken */
-    public int $outlineMaxSize = 300000;
-
-    /** Metres around the point of a place an outline is looked for when the point is outside it */
-    public int $outlineSearch = 300;
-
-    /**
-     * The OSM tags of an outline that fits a category (key => regex of the value); the categories
-     * missing here are small, their radius is enough. An outline is taken only when its name
-     * is like the title of the place too (PlaceOutlines::sameName())
+     * Wide places: a lake, a ridge, a landscape is seen and reached from far away, so their radius
+     * is large and only the places of the same category cut it (GameLibrary::zoneOf()); their
+     * points never cut the radius of the others
      *
-     * @var array<string, array<string, string>>
+     * @var list<string>
      */
-    public array $outlineTags = [
-        'water'      => ['natural' => 'water|bay|wetland', 'landuse' => 'reservoir|basin', 'water' => '.+'],
-        'landscape'  => [
-            'boundary' => 'protected_area|national_park',
-            'leisure'  => 'nature_reserve|park',
-            'natural'  => 'water|wood|scrub|heath|grassland|valley|cliff|ridge|wetland|sand|bare_rock|beach|gorge',
-            'landuse'  => 'forest|meadow',
-        ],
-        'mountain'   => ['natural' => 'ridge|massif|mountain_range|hill|cliff|bare_rock|valley|gorge'],
-        'manor'      => ['historic' => 'manor|estate|castle|building', 'building' => 'manor|palace|house', 'leisure' => 'park|garden'],
-        'castle'     => ['historic' => 'castle|fort|citywalls|fortress|archaeological_site|manor', 'building' => 'castle|fortress'],
-        'military'   => ['historic' => 'fort|castle|battlefield', 'military' => '.+', 'landuse' => 'military'],
-        'archeology' => ['historic' => 'archaeological_site'],
-        'industrial' => ['landuse' => 'industrial|quarry', 'man_made' => 'works|mineshaft', 'historic' => 'mine|industrial'],
-        'religious'  => ['amenity' => 'monastery', 'landuse' => 'religious', 'historic' => 'monastery'],
-        'camping'    => ['tourism' => 'camp_site', 'leisure' => 'park'],
-        'abandoned'  => ['abandoned:landuse' => '.+', 'landuse' => 'brownfield|industrial|military', 'historic' => 'ruins|manor'],
-    ];
+    public array $wide = ['water', 'landscape', 'mountain'];
 
     public function categoryFactor(?string $category): float
     {
@@ -176,6 +147,11 @@ class Game extends BaseConfig
         }
 
         return 1.0;
+    }
+
+    public function isWide(?string $category): bool
+    {
+        return in_array($category, $this->wide, true);
     }
 
     public function radiusOf(?string $category): int

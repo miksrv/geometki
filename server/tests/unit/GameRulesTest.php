@@ -98,9 +98,9 @@ final class GameRulesTest extends CIUnitTestCase
         $memorial = (object) ['lat' => 53.1, 'lon' => 57.2, 'category' => 'memorial'];
         $zone     = GameLibrary::zone(200, 192, $config);
         // 111 m: near; 167 m with a poor fix: 115 + 57; at the neighbour (192 m): never
-        $this->assertTrue(GameLibrary::near($memorial, $zone, null, 53.101, 57.2, null, $config)[0]);
-        $this->assertTrue(GameLibrary::near($memorial, $zone, null, 53.1015, 57.2, 500.0, $config)[0]);
-        $this->assertFalse(GameLibrary::near($memorial, $zone, null, 53.10173, 57.2, 500.0, $config)[0]);
+        $this->assertTrue(GameLibrary::near($memorial, $zone, 53.101, 57.2, null)[0]);
+        $this->assertTrue(GameLibrary::near($memorial, $zone, 53.1015, 57.2, 500.0)[0]);
+        $this->assertFalse(GameLibrary::near($memorial, $zone, 53.10173, 57.2, 500.0)[0]);
     }
 
     public function testTheShotMomentOfAPhotoIsReadOnlyFromARealDate(): void

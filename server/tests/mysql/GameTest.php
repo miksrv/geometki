@@ -105,6 +105,22 @@ final class GameTest extends MySqlTestCase
         $this->assertSame(20, $first['game']['points']);
     }
 
+    public function testACheckInOverAHiddenRiddleVisitShowsIt(): void
+    {
+        $now = date('Y-m-d H:i:s');
+
+        $this->db->table('users_visited_places')->insert([
+            'id' => 'hiddenv1', 'user_id' => 'user1', 'place_id' => 'place1', 'hidden' => 1,
+            'visited_at' => GameLibrary::today() . ' 12:00:00', 'created_at' => $now, 'updated_at' => $now,
+        ]);
+
+        $this->signIn('user1');
+        $this->withBodyFormat('json')->post('visits', ['place' => 'place1'] + self::NEAR)->assertStatus(200);
+
+        $this->assertSame(0, (int) $this->db->table('users_visited_places')->where('id', 'hiddenv1')->get()->getRow()->hidden);
+        $this->assertSame(1, $this->db->table('activity')->where(['type' => 'visit', 'visit_id' => 'hiddenv1'])->countAllResults());
+    }
+
     public function testAPhotoShotAtThePlaceMakesAVisitLikeAnyOther(): void
     {
         $user  = $this->db->table('users')->where('id', 'user1')->get()->getRow();
@@ -211,7 +227,7 @@ final class GameTest extends MySqlTestCase
         $this->assertSame('geo', $me['items'][0]['confirmed']);
     }
 
-    public function testNearIsCutByTheNeighbourAndReachesTheOutline(): void
+    public function testNearIsCutByTheNeighbourOfItsKind(): void
     {
         $this->signIn('user1');
 
@@ -225,20 +241,22 @@ final class GameTest extends MySqlTestCase
         $me = json_decode($this->get('visits/me', ['place' => 'place2'])->getJSON(), true);
         $this->assertSame(115, $me['game']['radius']);
 
-        // A lake 11 km long: its point is in the middle, the visitor on its northern shore
+        // A lake (10 km) with a memorial 250 m from its point: neither cuts the other
         $this->place('lake', 'water', 53.5, 57.5, 10);
-        $shore = ['place' => 'lake', 'lat' => 53.6005, 'lon' => 57.5];
+        $this->place('shore', 'memorial', 53.50225, 57.5, 10);
 
-        $this->withBodyFormat('json')->post('game/confirm', $shore)->assertStatus(400);
+        $radius = fn (string $place) => json_decode($this->get('visits/me', ['place' => $place])->getJSON(), true)['game']['radius'];
 
-        \App\Libraries\PlaceOutlines::save('lake', [
-            'source'   => 'way/1',
-            'name'     => 'Озеро',
-            'size'     => 13000,
-            'geometry' => ['rings' => [[[53.4, 57.45], [53.4, 57.55], [53.6, 57.55], [53.6, 57.45], [53.4, 57.45]]], 'lines' => []],
-        ]);
+        $this->assertSame(10000, $radius('lake'));
+        $this->assertSame(200, $radius('shore'));
+        // 180 m south of the memorial, 70 m from the point of the lake
+        $this->withBodyFormat('json')->post('game/confirm', ['place' => 'shore', 'lat' => 53.50063, 'lon' => 57.5])->assertStatus(200);
+        // 8.9 km north of the point of the lake
+        $this->withBodyFormat('json')->post('game/confirm', ['place' => 'lake', 'lat' => 53.58, 'lon' => 57.5])->assertStatus(200);
 
-        $this->withBodyFormat('json')->post('game/confirm', $shore)->assertStatus(200);
+        // Another lake 6 km away cuts it: 60% of the way
+        $this->place('lake2', 'water', 53.554, 57.5, 10);
+        $this->assertSame(3603, $radius('lake'));
     }
 
     public function testAPhotoShotAtThePlaceConfirmsTheVisitOfItsDay(): void

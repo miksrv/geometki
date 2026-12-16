@@ -36,9 +36,6 @@ class Cron extends BaseConfig
     /** `osm:collect`: OSM candidates (white spots) for the queued tiles, from Overpass */
     public string $osm = '20m';
 
-    /** `places:outlines`: the OSM outlines of new large places (the game's "near"), from Overpass */
-    public string $outlines = '20m';
-
     /** `trending:refresh`: the trending scores of the places */
     public string $trending = '1h';
 
@@ -60,6 +57,5 @@ class Cron extends BaseConfig
         'trending'      => 'trending:refresh',
         'digest'        => 'digest:weekly',
         'osm'           => 'osm:collect',
-        'outlines'      => 'places:outlines',
     ];
 }

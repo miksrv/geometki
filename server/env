@@ -214,4 +214,3 @@ smtp.pass = ''
 # cron.trending = 1h
 # cron.digest = "mon 09:00"
 # cron.osm = 20m
-# cron.outlines = 20m

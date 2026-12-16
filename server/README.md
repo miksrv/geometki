@@ -21,7 +21,6 @@ One cron job for everything, every 5 minutes:
 | `cron.trending` | `trending:refresh` | `1h` | trending scores |
 | `cron.digest` | `digest:weekly` | `mon 09:00` | weekly digest |
 | `cron.osm` | `osm:collect` | `20m` | OSM candidates for queued tiles |
-| `cron.outlines` | `places:outlines` | `20m` | OSM outlines of new large places (game) |
 
 Every job is still an ordinary command and runs by hand the same way (`php spark notifications:send`). A job still running when it is due again is skipped; one failing job does not stop the others (`writable/logs`). A timed job starts on the first tick after its time and never catches up on the first run (no digest on the day of a deploy).
 

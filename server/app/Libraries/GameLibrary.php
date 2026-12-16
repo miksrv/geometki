@@ -47,9 +47,6 @@ class GameLibrary
     /** @var array<string, array{radius: int, slack: int}> zoneOf() by place id, for this request */
     private array $zones = [];
 
-    /** @var array<string, array|false> the outline of a place by its id, for this request */
-    private array $outlines = [];
-
     /**
      * The game's day: `Y-m-d` in Moscow, whatever the server's time zone (UTC) says. The only
      * place the game asks for "today".
@@ -502,48 +499,37 @@ class GameLibrary
 
     /**
      * Whether a point is near a place: within its radius (zoneOf()) plus the reported accuracy
-     * of the position (capped), or within `$outlineBuffer` of its OSM outline (PlaceOutlines)
+     * of the position (capped)
      *
      * @param object $place `id` (or `place_id` when `id` is another row's), `lat`, `lon`, `category`
-     * @return array{0: bool, 1: int} near, metres to the place (to its outline when that is nearer)
+     * @return array{0: bool, 1: int} near, metres to the place
      */
     public function isNear(object $place, float $lat, float $lon, ?float $accuracy = null): array
     {
-        $id = $place->place_id ?? $place->id ?? null;
-
-        return self::near($place, $this->zoneOf($place), $id ? $this->outlineOf($id) : null, $lat, $lon, $accuracy, $this->config);
+        return self::near($place, $this->zoneOf($place), $lat, $lon, $accuracy);
     }
 
     /**
      * isNear() on what is already known: no queries
      *
      * @param array{radius: int, slack: int} $zone
-     * @param array|null                     $outline the geometry of PlaceOutlines
      * @return array{0: bool, 1: int}
      */
-    public static function near(object $place, array $zone, ?array $outline, float $lat, float $lon, ?float $accuracy, Game $config): array
+    public static function near(object $place, array $zone, float $lat, float $lon, ?float $accuracy): array
     {
         $distance = self::distance((float) $place->lat, (float) $place->lon, $lat, $lon);
         $accuracy = $accuracy !== null ? max($accuracy, 0) : 0;
 
-        if ($distance <= $zone['radius'] + (int) min($accuracy, $zone['slack'])) {
-            return [true, $distance];
-        }
-
-        if (!$outline) {
-            return [false, $distance];
-        }
-
-        $edge = PlaceOutlines::distanceTo($outline, $lat, $lon);
-
-        return [$edge <= $config->outlineBuffer + (int) min($accuracy, $config->accuracySlack), min($distance, $edge)];
+        return [$distance <= $zone['radius'] + (int) min($accuracy, $zone['slack']), $distance];
     }
 
     /**
      * "Near" a place: the radius of its category, cut to a share of the way to the nearest
-     * other place (never below the floor), so standing at one place never confirms its
+     * neighbour (never below the floor), so standing at one place never confirms its
      * neighbour; and the most of the reported accuracy added to it (half the radius when it
-     * was cut: still short of the neighbour)
+     * was cut: still short of the neighbour). The neighbours of a wide place (a lake, a ridge:
+     * Game::$wide) are the places of its own category; of any other, the places that are not
+     * wide: standing at a monument on the shore of a lake is being at the lake too
      *
      * @param object $place `id` (or `place_id`), `lat`, `lon`, `category`; without an id — the category's
      * @return array{radius: int, slack: int}
@@ -559,7 +545,7 @@ class GameLibrary
 
         return $this->zones[$id] ??= self::zone(
             $radius,
-            $this->neighbourDistance($id, (float) $place->lat, (float) $place->lon, $radius / $this->config->neighbourShare),
+            $this->neighbourDistance($id, (float) $place->lat, (float) $place->lon, $radius / $this->config->neighbourShare, $place->category ?? null),
             $this->config
         );
     }
@@ -579,18 +565,25 @@ class GameLibrary
         return ['radius' => $cut, 'slack' => (int) min($config->accuracySlack, intdiv($cut, 2))];
     }
 
-    /** Metres to the nearest other place within `$within`, null when there is none */
-    private function neighbourDistance(string $placeId, float $lat, float $lon, float $within): ?int
+    /** Metres to the nearest neighbour (zoneOf()) within `$within`, null when there is none */
+    private function neighbourDistance(string $placeId, float $lat, float $lon, float $within, ?string $category): ?int
     {
-        $dLat = $within / 110574;
-        $dLon = $within / (111320 * max(cos(deg2rad($lat)), 0.01));
-        $rows = Database::connect()->table('places')
+        $dLat  = $within / 110574;
+        $dLon  = $within / (111320 * max(cos(deg2rad($lat)), 0.01));
+        $query = Database::connect()->table('places')
             ->select('lat, lon')
             ->where('id !=', $placeId)
             ->where('deleted_at', null)
             ->where('lat >=', $lat - $dLat)->where('lat <=', $lat + $dLat)
-            ->where('lon >=', $lon - $dLon)->where('lon <=', $lon + $dLon)
-            ->get()->getResult();
+            ->where('lon >=', $lon - $dLon)->where('lon <=', $lon + $dLon);
+
+        if ($this->config->isWide($category)) {
+            $query->where('category', $category);
+        } else {
+            $query->groupStart()->where('category', null)->orWhereNotIn('category', $this->config->wide)->groupEnd();
+        }
+
+        $rows = $query->get()->getResult();
 
         $nearest = null;
 
@@ -603,22 +596,6 @@ class GameLibrary
         }
 
         return $nearest;
-    }
-
-    /** The geometry of the OSM outline of a place, null when it has none */
-    private function outlineOf(string $placeId): ?array
-    {
-        if (!isset($this->outlines[$placeId])) {
-            $row = Database::connect()->table('places_outlines')
-                ->select('geometry')
-                ->where('place_id', $placeId)
-                ->where('geometry IS NOT NULL')
-                ->get()->getRow();
-
-            $this->outlines[$placeId] = $row ? (json_decode($row->geometry, true) ?: false) : false;
-        }
-
-        return $this->outlines[$placeId] ?: null;
     }
 
     /**

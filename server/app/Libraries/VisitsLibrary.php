@@ -100,6 +100,14 @@ class VisitsLibrary
         $visit  = $model->findWithinWindow($userId, $place->id, $day);
 
         if ($visit) {
+            // The visit of the week is a riddle point's, still hidden, and the person now checks
+            // in at the place themselves (its page, a photo): it is theirs to show, with its
+            // event — otherwise the check-in would stay out of the feed and the visitors
+            if (!$hidden && (int) $visit->hidden === VisitsModel::HIDDEN_RIDDLE) {
+                $this->reveal([$visit->id]);
+                $visit->hidden = 0;
+            }
+
             return [$visit, false];
         }
 
