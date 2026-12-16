@@ -958,8 +958,9 @@ export const API = createApi({
                 { type: 'Visits' },
                 { type: 'Feed' },
                 { type: 'Notifications' },
-                // The geopoints of a visit go with it
-                { type: 'Game' }
+                // The geopoints of a visit go with it, and the awards it was the last step to
+                { type: 'Game' },
+                { type: 'UserAchievements' }
             ],
             query: ({ id }) => ({
                 method: 'DELETE',

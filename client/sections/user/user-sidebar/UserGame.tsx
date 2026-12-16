@@ -42,7 +42,7 @@ export const UserGame: React.FC<UserGameProps> = ({ userId }) => {
 
     return (
         <>
-            {/* First what is for all time; the season under it starts anew every half a year */}
+            {/* First what is for all time; the season under it starts anew every year */}
             <GameExploration exploration={exploration} />
 
             {rows.length > 0 && (

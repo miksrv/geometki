@@ -1245,7 +1245,7 @@
     "game-rules-spot": "An undiscovered place",
     "game-rules-spot-note": "You added it from the undiscovered ones this season and confirmed it with your own photo",
     "game-rules-note-once": "A geotag counts once a season: more visits add no geopoints.",
-    "game-rules-note-near": "“Near the place” is from {{min}} for a monument to {{max}} for a lake or a ridge. At lakes, parks and kremlins the shore or the gate counts too, and where places stand close together you need to come closer.",
+    "game-rules-note-near": "“Near the place” is from {{min}} for a monument to {{max}} for a lake or a ridge. Where places stand close together, you need to come closer.",
     "game-rules-note-privacy": "Your coordinates are stored nowhere — only the fact of the visit.",
     "game-exploration-title": "Explored",
     "game-exploration-regions": "Regions",
