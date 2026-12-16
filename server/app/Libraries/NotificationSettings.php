@@ -147,6 +147,30 @@ class NotificationSettings
     }
 
     /**
+     * Whether a user who never chose about `news` emails (the type is newer than their settings) has
+     * turned off every other email type: someone who unsubscribed from all emails before news
+     * existed must not get a mailing because the missing key counts as "on".
+     */
+    public function hasMutedAllEmail(object|array|string|null $stored): bool
+    {
+        $raw = $this->toArray($stored);
+
+        if (!$raw || array_key_exists(self::key('email', 'news'), $raw)) {
+            return false;
+        }
+
+        $settings = $this->normalize($stored);
+
+        foreach ($this->channelTypes('email') as $type) {
+            if ($type !== 'news' && $settings->{self::key('email', $type)}) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
      * Whether the address belongs to a service account (Notifications::$serviceEmailDomains),
      * which is never notified.
      */

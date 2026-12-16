@@ -405,6 +405,7 @@ class MailingsLibrary
 
                 if ($this->settings->isServiceEmail($user->email)
                     || !$this->settings->isEnabled($user->settings, 'email', 'news')
+                    || $this->settings->hasMutedAllEmail($user->settings)
                     || !$mail->valid_email($user->email)) {
                     continue;
                 }

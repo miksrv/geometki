@@ -145,4 +145,17 @@ final class NotificationSettingsTest extends CIUnitTestCase
         $this->assertFalse($this->settings->isServiceEmail(''));
         $this->assertFalse($this->settings->isServiceEmail(null));
     }
+
+    public function testAnOldUnsubscribeFromAllEmailsAlsoMutesNews(): void
+    {
+        $this->assertTrue($this->settings->hasMutedAllEmail(json_encode([
+            'emailComment' => false, 'emailPhoto' => false, 'emailRating' => false, 'emailEdit' => false,
+            'emailCover' => false, 'emailBookmark' => false, 'emailVisit' => false, 'emailDigest' => false,
+            'pushComment' => true,
+        ])));
+        $this->assertFalse($this->settings->hasMutedAllEmail(null), 'no settings: the defaults');
+        $this->assertFalse($this->settings->hasMutedAllEmail(json_encode(['emailComment' => false])), 'the rest is on by default');
+        $this->assertFalse($this->settings->hasMutedAllEmail(json_encode(['emailComment' => true])));
+        $this->assertFalse($this->settings->hasMutedAllEmail(json_encode(['emailNews' => true, 'emailComment' => false])), 'news chosen explicitly');
+    }
 }
