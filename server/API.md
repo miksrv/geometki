@@ -1858,7 +1858,7 @@ A season as sent everywhere (`season` of `GET /game`, `GET /game/seasons/:id`, `
 
 The points of a confirmed place: `round(base × category × order) + photo bonus + white spot bonus` (`Config\Game`; `GET /game` sends every number as `rules`).
 
-**Near the place** (`GameLibrary::isNear()`, numbers in `Config\Game`): within the radius of the place plus the reported accuracy of the position (at most `accuracySlack`, 150 m), or within `outlineBuffer` (250 m, plus the accuracy) of its OSM outline. The radius is the category's (`radiuses`), cut to `neighbourShare` (60%) of the way to the nearest other place, never below `radiusFloor` (75 m); a cut radius takes at most half of itself for the accuracy, so standing at one place never confirms its neighbour. The outlines of large places (a lake, a park, a kremlin) are looked up in OSM by `php spark places:outlines` (`places_outlines`): only the categories of `outlineTags`, only an object named like the place; a place that moves or changes its category is looked up again. A far answer names the metres to the place, or to its outline when that is nearer.
+**Near the place** (`GameLibrary::isNear()`, numbers in `Config\Game`): within the radius of the place plus the reported accuracy of the position (at most `accuracySlack`, 150 m). The radius is the category's (`radiuses`: 200 m for a memorial, 10–50 km for a lake, a landscape or a mountain), cut to `neighbourShare` (60%) of the way to the nearest neighbour, never below `radiusFloor` (75 m); a cut radius takes at most half of itself for the accuracy, so standing at one place never confirms its neighbour. The neighbours of a wide place (`wide`: water, landscape, mountain) are the places of its own category only, and a wide place never cuts the others: a monument on the shore of a lake leaves the lake's radius whole. A far answer names the metres to the place.
 
 #### `GET /game`
 
@@ -1872,7 +1872,7 @@ The section: the current season (between seasons the nearest one to come, `upcom
     "categories": { "memorial": 1, "manor": 1.5, "cave": 2 },
     "order": [{ "upTo": 1, "factor": 2 }, { "upTo": 5, "factor": 1.5 }],
     "photoBonus": 5, "spotBonus": 10, "graceDays": 7,
-    "radius": 300, "radiuses": { "memorial": 200, "water": 3000 }
+    "radius": 300, "radiuses": { "memorial": 200, "water": 10000 }
   },
   "awards": [{ "id": "…", "title": "…", "description": "…", "image": null, "tier": "none", "group": "…", "from": "2026-10-01", "to": "2026-10-31", "experience": 30, "earned": null, "progress": { "current": 1, "required": 3, "pct": 33.3 } }],
   "totals": { "players": 10, "places": 31, "quests": 1 },
@@ -2953,7 +2953,6 @@ Spark commands (`php spark <command>`), not accessible over HTTP:
 | `digest:weekly` | Queue weekly digest emails (by `cron:run`, `cron.digest`, Monday 09:00 Moscow; skips users who got one in the last 6 days unless `--force`). `notifications:send` sends them within the hosting limits — 500 an hour, 2000 a day, shared with the mailings' letters; the rest wait in the queue (up to 6 days) |
 | `notifications:prune` | Delete toast-only and old read notifications (by hand, not scheduled) |
 | `sessions:prune` | Delete stale anonymous sessions that left nothing behind (by hand, not scheduled) |
-| `places:outlines` | Look up the OSM outlines of large places for "near the place" (`places_outlines`): the categories of `Game::$outlineTags`, the places never checked or checked without luck 90 days ago; an outline is taken only when its name is like the title of the place. `--limit N` (30, 0 — all: the first fill), `--place <id>` (one, again), `--dry-run`. Stops when Overpass fails, the next run goes on. By `cron:run` (`cron.outlines`, 20 min) |
 | `game:tick` | The game's clock: close the seasons whose grace days are over (their table is frozen in `game_results`; seasons are never created here). By `cron:run` (`cron.game`, 00:05 Moscow) |
 
 ---

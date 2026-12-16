@@ -15,7 +15,6 @@ The game (2.0.0, `features/26`) answers "toward what": seasons of confirmed visi
 - **Place quality tiers with decay, curator rank.** Stub … Exemplary on place cards, degrading without updates; a one-time bonus to those who brought a place up a tier. Spec: feature 15.
 - **Follow system and personal feed.** Follow users, "Following / Global" on the feed, new-follower notification. Spec: feature 12.
 - **Champions of a location.** The #1 of a season in a town or a region named on its places page and the profile; "you have been overtaken" in-app notification. The rating by location exists (`GameLibrary::table()`).
-- **Place outlines in the admin.** See the OSM outline of a place (`places_outlines`, `php spark places:outlines`) on its map, draw or correct it, take another OSM object or none; a list of the large places without one (`source` null).
 - **Social kudos** — peer endorsements, one per type per recipient per month. Spec: feature 07.
 
 ## Map as a tool
