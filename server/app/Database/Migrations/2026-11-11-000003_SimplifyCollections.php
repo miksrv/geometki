@@ -35,6 +35,10 @@ class SimplifyCollections extends Migration
             }
 
             $this->forge->dropColumn('collections', 'hidden');
+        }
+
+        // Its own step: a run that died after dropping `hidden` still gets the index on the next one
+        if (!$this->db->query("SHOW INDEX FROM collections WHERE Key_name = 'indexable_updated_at'")->getRow()) {
             $this->forge->addKey(['indexable', 'updated_at']);
             $this->forge->processIndexes('collections');
         }
