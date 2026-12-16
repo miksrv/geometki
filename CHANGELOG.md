@@ -8,7 +8,7 @@ The game: seasons with geopoints for explored places, confirmed visits, quests a
 
 - Game: seasons with geopoints — explore places, climb the table, earn the season's medal
 - Visits: "I was here" near the place confirms the visit; a photo shot there confirms it too
-- Near the place: lakes and parks count from their shore, places close together need you closer
+- Near the place: lakes and mountains count from kilometres away, places close together need you closer
 - Quests: walks from place to place, with steps, riddles or photos, and a medal at the end
 - Awards: medals in the profile head, the progress of each in its card
 - Profile: the game card — explored share, seasons taken part in, walked quests
